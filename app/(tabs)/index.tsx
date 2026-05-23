@@ -1,7 +1,7 @@
 import React from 'react';
-import { ScrollView, View, Text, ActivityIndicator } from 'react-native';
+import { ScrollView, View, ActivityIndicator, StatusBar } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { getTrending, getPopularMovies, getNowPlayingMovies } from '../../src/api/tmdb';
+import { getTrending, getPopularMovies, getNowPlayingMovies, getTopRatedMovies } from '../../src/api/tmdb';
 import { Hero } from '../../src/components/Hero';
 import { MovieSection } from '../../src/components/MovieSection';
 
@@ -21,7 +21,12 @@ export default function HomeScreen() {
     queryFn: () => getNowPlayingMovies(),
   });
 
-  if (loadingTrending || loadingPopular || loadingNowPlaying) {
+  const { data: topRated, isLoading: loadingTopRated } = useQuery({
+    queryKey: ['topRated'],
+    queryFn: () => getTopRatedMovies(),
+  });
+
+  if (loadingTrending || loadingPopular || loadingNowPlaying || loadingTopRated) {
     return (
       <View className="flex-1 bg-black justify-center items-center">
         <ActivityIndicator color="#E50914" size="large" />
@@ -30,14 +35,18 @@ export default function HomeScreen() {
   }
 
   return (
-    <ScrollView className="flex-1 bg-black">
-      {trending && trending[0] && <Hero movie={trending[0]} />}
+    <View className="flex-1 bg-black">
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <ScrollView className="flex-1">
+        {trending && trending[0] && <Hero movie={trending[0]} />}
 
-      <View className="mt-4">
-        <MovieSection title="در حال پخش" movies={nowPlaying || []} />
-        <MovieSection title="محبوب‌ترین‌ها" movies={popular || []} />
-        <MovieSection title="ترند هفته" movies={trending || []} />
-      </View>
-    </ScrollView>
+        <View className="mt-[-20px] pb-10">
+          <MovieSection title="در حال پخش" movies={nowPlaying || []} />
+          <MovieSection title="محبوب‌ترین‌ها" movies={popular || []} />
+          <MovieSection title="برترین‌ها" movies={topRated || []} />
+          <MovieSection title="ترند هفته" movies={trending || []} />
+        </View>
+      </ScrollView>
+    </View>
   );
 }

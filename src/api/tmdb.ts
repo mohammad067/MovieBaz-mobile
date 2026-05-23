@@ -34,6 +34,11 @@ export async function getPopularMovies(): Promise<Movie[]> {
   return addMediaType(data, "movie");
 }
 
+export async function getTopRatedMovies(): Promise<Movie[]> {
+  const data = await fetchFromTMDB("/movie/top_rated");
+  return addMediaType(data, "movie");
+}
+
 export async function getNowPlayingMovies(): Promise<Movie[]> {
   const [movies, tv] = await Promise.all([
     fetchFromTMDB("/movie/now_playing"),

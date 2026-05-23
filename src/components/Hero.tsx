@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, Pressable, ScrollView } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Play, Plus } from 'lucide-react-native';
+import { Play, Plus, Info } from 'lucide-react-native';
 import { getImageUrl } from '../api/tmdb';
 import { Movie } from '../types';
+import { Link } from 'expo-router';
 
 interface HeroProps {
   movie: Movie;
@@ -12,29 +13,40 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = ({ movie }) => {
   return (
-    <View className="h-[500px] w-full relative">
+    <View className="h-[550px] w-full relative">
       <Image
         source={{ uri: getImageUrl(movie.poster_path, 'original') || '' }}
         className="w-full h-full"
         contentFit="cover"
       />
-      <View className="absolute bottom-0 w-full p-6 items-center">
-        <Text className="text-white text-3xl font-bold text-center mb-4">
+
+      <LinearGradient
+        colors={['transparent', 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0.9)', '#000']}
+        className="absolute bottom-0 w-full h-64 justify-end pb-8 px-6"
+      >
+        <Text className="text-white text-3xl font-bold text-center mb-6" numberOfLines={2}>
           {movie.title || movie.name}
         </Text>
 
-        <View className="flex-row items-center space-x-4">
-          <Pressable className="bg-white px-8 py-2 rounded-sm flex-row items-center">
-            <Play size={20} color="black" fill="black" />
-            <Text className="text-black font-bold ml-2">پخش</Text>
+        <View className="flex-row-reverse items-center justify-center space-x-reverse space-x-6">
+          <View className="items-center">
+            <Plus stroke="white" size={24} />
+            <Text className="text-white text-[10px] mt-1">لیست من</Text>
+          </View>
+
+          <Pressable className="bg-white flex-row-reverse items-center px-6 py-1.5 rounded-sm mx-4">
+            <Play stroke="black" fill="black" size={20} />
+            <Text className="text-black font-bold text-base mr-2">پخش</Text>
           </Pressable>
 
-          <Pressable className="bg-zinc-800/80 px-8 py-2 rounded-sm flex-row items-center ml-4">
-            <Plus size={20} color="white" />
-            <Text className="text-white font-bold ml-2">لیست من</Text>
-          </Pressable>
+          <Link href={`/movie/${movie.id}?type=${movie.media_type}`} asChild>
+            <Pressable className="items-center">
+              <Info stroke="white" size={24} />
+              <Text className="text-white text-[10px] mt-1">اطلاعات</Text>
+            </Pressable>
+          </Link>
         </View>
-      </View>
+      </LinearGradient>
     </View>
   );
 };
